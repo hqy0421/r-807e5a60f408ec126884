@@ -19,6 +19,7 @@ PACKAGE = Path(__file__).parent
 ASSETS = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
+    "/auto.js": ("auto.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
     "/production.js": ("production.js", "text/javascript"),
     "/stage.js": ("stage.js", "text/javascript"),

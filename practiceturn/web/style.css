@@ -23,6 +23,28 @@ button:disabled { opacity: .5; cursor: default; }
 textarea { resize: vertical; max-width: 100%; }
 #partners button, #matches button { display: block; margin-bottom: 6px; }
 #matches, #recording-status, #pending-audio { margin-top: 12px; }
+.auto-desk { margin: 10px 0 12px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 10px; background: #122023; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.auto-head { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.auto-head h4 { margin: 0; font-size: 16px; color: var(--accent); }
+.auto-toggle { min-width: 132px; text-align: center; }
+.auto-toggle.is-on { background: #1d3a33; border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.auto-state { margin: 8px 0 6px; min-height: 1.5em; color: #cfe6dd; font-size: 14px; }
+.auto-beat { display: flex; gap: 8px; align-items: center; margin-bottom: 0; font-size: 14px; color: #bdd0ca; }
+.auto-beat input { width: 92px; padding: 5px 8px; }
+.cue-fault { margin-top: 10px; padding: 10px; border: 1px solid #c97064; border-radius: 8px; background: #33201d; }
+.cue-fault p { margin: 0 0 8px; color: #f3b7ad; font-size: 14px; }
+.cue-fault .actions { margin: 0; }
+.ghost-button { color: #d7c3bf; }
+#partners .partner-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-bottom: 6px; }
+#partners .partner-row button { margin-bottom: 0; }
+#partners .partner-play { flex: 1 1 220px; min-width: 0; }
+#partners .auto-arm { flex: 0 0 auto; min-width: 132px; text-align: center; font-size: 14px; padding: 8px 10px; }
+#partners .auto-arm.is-selected { border-color: var(--accent); color: #0e1a17; background: var(--accent); font-weight: 700; }
+#partners .partner-row.is-auto-target { border-radius: 8px; box-shadow: 0 0 0 2px var(--accent); }
+#partners .auto-arm.is-target { animation: auto-pulse 1s ease-in-out infinite; }
+@keyframes auto-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(168, 228, 205, .55); } 50% { box-shadow: 0 0 0 5px rgba(168, 228, 205, 0); } }
+@media (prefers-reduced-motion: reduce) { #partners .auto-arm.is-target { animation: none; } }
 details { border-top: 1px solid var(--line); padding: 8px 0; }
 summary { cursor: pointer; }
 ol { padding-inline-start: 24px; }

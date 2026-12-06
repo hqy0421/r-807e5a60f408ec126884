@@ -34,6 +34,25 @@
           <button id="restart">从场首重演</button>
         </div>
         <h3>对手接话</h3>
+        <section id="auto-desk" class="auto-desk" aria-labelledby="auto-title">
+          <div class="auto-head">
+            <h4 id="auto-title">自动等一拍</h4>
+            <button id="auto-toggle" type="button" class="auto-toggle" aria-pressed="false">开启自动等候</button>
+          </div>
+          <p id="auto-state" class="auto-state"></p>
+          <p id="auto-live" class="sr-only" aria-live="polite"></p>
+          <label class="auto-beat">等候一拍时长
+            <input id="auto-beat" type="number" min="200" max="5000" step="100" value="1000" inputmode="numeric">
+            <span>毫秒（200–5000）</span>
+          </label>
+          <div id="cue-fault" class="cue-fault" role="alert" hidden>
+            <p><strong id="cue-fault-text"></strong></p>
+            <div class="actions">
+              <button id="cue-retry" type="button">重试本句提示音</button>
+              <button id="cue-fault-dismiss" type="button" class="ghost-button">取消</button>
+            </div>
+          </div>
+        </section>
         <div id="partners"></div>
         <h3>我的台词</h3>
         <label>选读片段<textarea id="reading" rows="2" maxlength="500"></textarea></label>

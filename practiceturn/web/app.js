@@ -1,4 +1,5 @@
 import { setupProduction } from "./production.js";
+import { AutoDesk, playCue } from "./auto.js";
 
 const byId = id => document.getElementById(id);
 const labels = {active: "进行中", paused: "已暂停", finished: "已排完", archived: "已封存"};
@@ -154,19 +155,27 @@ async function render() {
     byId("matches").replaceChildren();
   })));
   const partners = room.available.filter(line => line.role !== room.role);
-  byId("partners").replaceChildren(...partners.map(line => button(
-    "播放 " + line.role + " · " + (line.hint || line.text),
-    guarded(async () => {
-      const event = await mutate("partner", {line_id: line.id});
-      silence();
-      cuePlayer.src = roomPath() + "/audio/" + event.id;
-      const played = cuePlayer.play().then(() => true, () => false);
-      cueVoice(event.hint || event.text);
-      await render();
-      show(await played ? "已接对手句 " + event.line_id : "浏览器未播放提示音。可在历次回听中重试。");
-    })
-  )));
+  byId("partners").replaceChildren(...partners.map(line => {
+    const row = document.createElement("div");
+    row.className = "partner-row";
+    const play = document.createElement("button");
+    play.type = "button";
+    play.className = "partner-play";
+    play.dataset.partnerPlay = line.id;
+    play.textContent = "播放 " + line.role + " · " + (line.hint || line.text);
+    play.addEventListener("click", () => { void autoDesk.playLine(line); });
+    const arm = document.createElement("button");
+    arm.type = "button";
+    arm.className = "auto-arm";
+    arm.dataset.autoArm = line.id;
+    arm.setAttribute("aria-pressed", "false");
+    arm.textContent = "选定自动等候";
+    arm.addEventListener("click", () => autoDesk.selectLine(line.id));
+    row.append(play, arm);
+    return row;
+  }));
   if (!partners.length) byId("partners").textContent = "当前没有可接的对手句。";
+  autoDesk.sync(room);
   const hintSelect = byId("hint-line");
   const previous = hintSelect.value;
   hintSelect.replaceChildren(...scene.lines.filter(line => line.role !== room.role)
@@ -208,6 +217,7 @@ byId("setup").addEventListener("submit", guarded(async () => {
   byId("reading").value = "";
   room = next;
   location.hash = room.id;
+  autoDesk.reset();
   await render();
   show("现在排练 " + room.role + "。");
 }));
@@ -215,18 +225,20 @@ byId("scene").addEventListener("change", setRoles);
 byId("reading").addEventListener("input", () => byId("matches").replaceChildren());
 byId("hint-line").addEventListener("change", loadHint);
 byId("pause").addEventListener("click", guarded(async () => {
+  autoDesk.freezeNow();
   await mutate(room.status === "paused" ? "resume" : "pause");
   if (room.status === "paused") silence();
   await render();
   show(labels[room.status]);
 }));
 byId("restart").addEventListener("click", guarded(async () => {
+  autoDesk.reset();
   await mutate("restart");
   silence();
   discardDraft();
   byId("reading").value = "";
   await render();
-  show("已保留前次排练，从场首重演。");
+  show("已保留前次排练，从场首重演；原来的自动等候已清除，需要时重新开启。");
 }));
 byId("revise").addEventListener("submit", guarded(async () => {
   await mutate("hint", {line_id: byId("hint-line").value, hint: byId("hint").value});
@@ -300,6 +312,23 @@ byId("record").addEventListener("click", guarded(async () => {
   byId("record").textContent = "结束录制";
   byId("recording-status").textContent = "正在录制。";
 }));
+
+const autoDesk = new AutoDesk({
+  show,
+  getRoom: () => room,
+  findLine: id => selectedScene().lines.find(item => item.id === id),
+  commitPartner: lineId => mutate("partner", {line_id: lineId}),
+  playEventCue: async event => {
+    silence();
+    await playCue(cuePlayer, roomPath() + "/audio/" + event.id);
+    cueVoice(event.hint || event.text);
+  },
+  render: () => render(),
+  refreshRoom: async () => {
+    room = await request(roomPath());
+    await render();
+  },
+});
 
 try {
   script = await request("/api/script");
